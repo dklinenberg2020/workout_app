@@ -83,14 +83,21 @@ function SessionCard({
             ? sets
                 ?.sort((a, b) => a.exerciseId - b.exerciseId || a.setNumber - b.setNumber)
                 .map((s) => (
-                  <div className="entry-row" key={s.id}>
-                    <span>
-                      {exerciseName(s.exerciseId)} <span className="tag">set {s.setNumber}</span>
-                    </span>
-                    <span>
-                      {s.weight} lb × {s.reps}{" "}
-                      <span className="muted">(~{estimate1RM(s.weight, s.reps)} 1RM)</span>
-                    </span>
+                  <div key={s.id}>
+                    <div className="entry-row">
+                      <span>
+                        {exerciseName(s.exerciseId)} <span className="tag">set {s.setNumber}</span>
+                      </span>
+                      <span>
+                        {s.weight} lb × {s.reps}{" "}
+                        <span className="muted">(~{estimate1RM(s.weight, s.reps)} 1RM)</span>
+                      </span>
+                    </div>
+                    {s.notes && (
+                      <p className="muted" style={{ margin: "-6px 0 8px" }}>
+                        {s.notes}
+                      </p>
+                    )}
                   </div>
                 ))
             : cardioEntries?.map((c) => (
