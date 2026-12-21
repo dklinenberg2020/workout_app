@@ -21,6 +21,7 @@ export interface SetEntry {
   setNumber: number;
   weight: number;
   reps: number;
+  notes?: string; // e.g. "leg press, different machine than usual"
 }
 
 export interface CardioEntry {

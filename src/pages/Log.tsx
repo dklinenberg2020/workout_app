@@ -18,6 +18,7 @@ export default function Log() {
   const [exerciseId, setExerciseId] = useState<number | "">("");
   const [weight, setWeight] = useState("");
   const [reps, setReps] = useState("");
+  const [setNote, setSetNote] = useState("");
   const [duration, setDuration] = useState("");
   const [notes, setNotes] = useState("");
 
@@ -55,6 +56,7 @@ export default function Log() {
   async function handleDateChange(newDate: string) {
     setDate(newDate);
     setExerciseId("");
+    setSetNote("");
     const existing = await db.bodyWeights.where("date").equals(newDate).first();
     setBodyWeight(existing ? String(existing.weightLbs) : "");
     setBodyWeightSaved(false);
@@ -140,6 +142,7 @@ export default function Log() {
   function logPlanExercise(exId: number) {
     setType("strength");
     setExerciseId(exId);
+    setSetNote("");
   }
 
   const sets = useLiveQuery(
@@ -195,6 +198,7 @@ export default function Log() {
       setNumber: existing + 1,
       weight: Number(weight),
       reps: Number(reps),
+      notes: setNote || undefined,
     });
     setReps("");
   }
@@ -283,6 +287,7 @@ export default function Log() {
             onClick={() => {
               setType("strength");
               setExerciseId("");
+              setSetNote("");
             }}
           >
             Lift Heavy
@@ -293,6 +298,7 @@ export default function Log() {
             onClick={() => {
               setType("cardio");
               setExerciseId("");
+              setSetNote("");
             }}
           >
             HIIT
@@ -305,7 +311,10 @@ export default function Log() {
             <select
               id="exercise"
               value={exerciseId}
-              onChange={(e) => setExerciseId(Number(e.target.value))}
+              onChange={(e) => {
+                setExerciseId(Number(e.target.value));
+                setSetNote("");
+              }}
             >
               <option value="">Select an exercise…</option>
               {exercises?.map((ex) => (
@@ -317,7 +326,9 @@ export default function Log() {
             {exerciseId && lastTime && (
               <p className="muted" style={{ marginTop: -8, marginBottom: 12 }}>
                 Last time ({formatDate(lastTime.date)}):{" "}
-                {lastTime.sets.map((s) => `${s.weight}×${s.reps}`).join(", ")}
+                {lastTime.sets
+                  .map((s) => `${s.weight}×${s.reps}${s.notes ? ` (${s.notes})` : ""}`)
+                  .join(", ")}
               </p>
             )}
             {exerciseId && !lastTime && (
@@ -349,6 +360,14 @@ export default function Log() {
                 />
               </div>
             </div>
+            <label htmlFor="set-note">Note (optional)</label>
+            <input
+              id="set-note"
+              type="text"
+              placeholder="e.g. different machine, counts weight lower"
+              value={setNote}
+              onChange={(e) => setSetNote(e.target.value)}
+            />
             <button type="submit" disabled={!exerciseId || !weight || !reps}>
               Add Set
             </button>
@@ -425,18 +444,25 @@ export default function Log() {
             {sets!
               .sort((a, b) => a.exerciseId - b.exerciseId || a.setNumber - b.setNumber)
               .map((s) => (
-                <div className="entry-row" key={s.id}>
-                  <span>
-                    {setExerciseName?.get(s.exerciseId) ?? "…"}{" "}
-                    <span className="tag">set {s.setNumber}</span>
-                  </span>
-                  <span>
-                    {s.weight} lb × {s.reps}{" "}
-                    <span className="muted">(~{estimate1RM(s.weight, s.reps)} 1RM)</span>
-                  </span>
-                  <button className="danger" onClick={() => deleteSet(s.id)}>
-                    ×
-                  </button>
+                <div key={s.id}>
+                  <div className="entry-row">
+                    <span>
+                      {setExerciseName?.get(s.exerciseId) ?? "…"}{" "}
+                      <span className="tag">set {s.setNumber}</span>
+                    </span>
+                    <span>
+                      {s.weight} lb × {s.reps}{" "}
+                      <span className="muted">(~{estimate1RM(s.weight, s.reps)} 1RM)</span>
+                    </span>
+                    <button className="danger" onClick={() => deleteSet(s.id)}>
+                      ×
+                    </button>
+                  </div>
+                  {s.notes && (
+                    <p className="muted" style={{ margin: "-6px 0 8px" }}>
+                      {s.notes}
+                    </p>
+                  )}
                 </div>
               ))}
           </div>
